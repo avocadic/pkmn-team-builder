@@ -11,6 +11,9 @@
     --neg-1: #a33;
     --neg-2: #d01f1f;
     --neg-3: #ff1a1a;
+    /* Checkerboard over the silhouettes: raise the alphas to make it stronger */
+    --checker-light: rgba(255, 255, 255, 0.1);
+    --checker-dark: rgba(255, 255, 255, 0.03);
 }
 
 * {
@@ -68,7 +71,58 @@ button {
 
 .actions {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 8px;
+}
+
+/* Segmented toggles: exactly one option picked at a time */
+.segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: #fff;
+    border-radius: 999px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.segmented label {
+    position: relative;
+}
+
+.segmented input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.segmented span {
+    display: block;
+    padding: 3px 13px;
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+}
+
+.segmented label:hover span {
+    background: #f1f1f1;
+}
+
+.segmented input:checked + span {
+    background: var(--ink);
+    color: #fff;
+}
+
+.segmented input:focus-visible + span {
+    outline: 3px solid #9cc;
+    outline-offset: 1px;
+}
+
+/* Smaller toggle that sits beside a section heading without making the heading row taller */
+.segmented.compact {
+    margin-block: -4px;
+    font-size: 0.85rem;
 }
 
 .action {
@@ -92,10 +146,50 @@ button {
 }
 
 .slot {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 7px;
+}
+
+/* X button in the slot's top right corner, shown once the slot has a type */
+.clear-slot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.22);
+}
+
+.clear-slot[hidden] {
+    display: none;
+}
+
+.clear-slot:hover {
+    background: #f1f1f1;
+}
+
+.clear-slot:focus-visible {
+    outline: 3px solid #9cc;
+    outline-offset: 2px;
+}
+
+.clear-slot svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.2;
+    stroke-linecap: round;
 }
 
 /* Pedestal + type-colored silhouette */
@@ -143,10 +237,17 @@ button {
         drop-shadow(0 1.5px 0 #222) drop-shadow(0 -1.5px 0 #222)
         drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)
         drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff);
+    transition: opacity 0.12s;
 }
 
 .stage.empty .silhouette-outline {
     visibility: hidden;
+}
+
+/* Hidden until its sprite has downloaded, then fades in */
+.stage.loading .silhouette-outline {
+    opacity: 0;
+    transition: none;
 }
 
 /* --c1 / --c2 are set per slot by script.js from TYPE_COLORS */
@@ -154,7 +255,7 @@ button {
     width: 100%;
     height: 100%;
     background:
-        repeating-conic-gradient(rgba(255, 255, 255, 0.4) 0 25%, rgba(255, 255, 255, 0.15) 0 50%) 0 0 / 14px 14px,
+        repeating-conic-gradient(var(--checker-light) 0 25%, var(--checker-dark) 0 50%) 0 0 / 14px 14px,
         linear-gradient(to bottom right in oklab, var(--c1, #ccc) 20%, var(--c2, #ccc) 80%);
     -webkit-mask: var(--sprite) center / contain no-repeat;
     mask: var(--sprite) center / contain no-repeat;
@@ -335,6 +436,16 @@ button {
     display: flex;
     flex-direction: column;
     padding: 12px 16px 10px;
+}
+
+/* Heading on the left, toggle on the right, lined up with the edge of the tally grid */
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    max-width: 1220px;
 }
 
 /* Sits in the bottom-left corner of the page */
